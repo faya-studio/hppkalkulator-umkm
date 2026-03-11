@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>KalkulasiHPP</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --p1: #0A2463;   /* navy deep */
+  --p2: #1B4FD8;   /* cobalt */
+  --p3: #3B82F6;   /* sky blue */
+  --p4: #93C5FD;   /* light blue */
+  --p5: #DBEAFE;   /* pale blue */
+  --p6: #EFF6FF;   /* near white */
+  --acc: #06B6D4;  /* cyan accent */
+  --acc2: #0EA5E9; /* bright sky */
+  --bg: #F0F6FF;
+  --surface: #FFFFFF;
+  --surface2: #F5F9FF;
+  --border: #DBEAFE;
+  --text: #0F172A;
+  --text2: #475569;
+  --text3: #94A3B8;
+  --green: #059669;
+  --green-bg: #ECFDF5;
+  --red: #DC2626;
+  --red-bg: #FEF2F2;
+  --amber: #D97706;
+  --amber-bg: #FFFBEB;
+  --yellow: #FEF9C3;
+  --shadow: 0 2px 12px rgba(10,36,99,0.08);
+  --shadow-md: 0 4px 20px rgba(10,36,99,0.12);
+  --r: 16px;
+  --r-sm: 10px;
+  --r-xs: 7px;
+  --nav-h: 68px;
+  --hdr-h: 60px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html { font-size: 16px; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ── */
+.app-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  height: var(--hdr-h);
+  background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 100%);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px;
+  box-shadow: 0 2px 16px rgba(10,36,99,0.3);
+}
+.header-left { display: flex; align-items: center; gap: 10px; }
+.app-logo { width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.app-name { font-size: 17px; font-weight: 800; color: white; letter-spacing: -0.3px; }
+.app-sub { font-size: 10px; color: var(--p4); font-weight: 500; margin-top: -2px; }
+.header-actions { display: flex; gap: 8px; }
+.hdr-btn { width: 34px; height: 34px; border-radius: 9px; border: none; background: rgba(255,255,255,0.12); color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+.hdr-btn:active { background: rgba(255,255,255,0.25); }
+
+/* ── MAIN SCROLL AREA ── */
+.main-scroll {
+  padding-top: calc(var(--hdr-h) + 12px);
+  padding-bottom: calc(var(--nav-h) + 20px);
+  padding-left: 14px; padding-right: 14px;
+  min-height: 100dvh;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  height: var(--nav-h);
+  background: var(--surface);
+  border-top: 1.5px solid var(--border);
+  display: flex;
+  box-shadow: 0 -4px 20px rgba(10,36,99,0.08);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; border: none; background: transparent; cursor: pointer;
+  padding: 8px 4px; transition: all 0.2s; -webkit-tap-highlight-color: transparent;
+}
+.nav-icon { font-size: 20px; line-height: 1; transition: transform 0.2s; }
+.nav-label { font-size: 9.5px; font-weight: 600; color: var(--text3); transition: color 0.2s; letter-spacing: 0.2px; }
+.nav-item.active .nav-icon { transform: scale(1.15); }
+.nav-item.active .nav-label { color: var(--p2); font-weight: 700; }
+.nav-dot { width: 4px; height: 4px; border-radius: 2px; background: var(--p2); margin: 0 auto; display: none; }
+.nav-item.active .nav-dot { display: block; }
+
+/* ── PANEL ── */
+.panel { display: none; animation: panelIn 0.25s ease; }
+.panel.active { display: block; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── PAGE TITLE ── */
+.page-title { margin-bottom: 14px; }
+.page-title h2 { font-size: 20px; font-weight: 800; color: var(--p1); letter-spacing: -0.4px; }
+.page-title p { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--surface); border-radius: var(--r);
+  box-shadow: var(--shadow); border: 1px solid var(--border);
+  margin-bottom: 14px; overflow: hidden;
+}
+.card-hdr {
+  padding: 13px 16px; display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(135deg, var(--p1), var(--p2));
+}
+.card-hdr h3 { font-size: 13px; font-weight: 700; color: white; }
+.card-hdr p { font-size: 10.5px; color: var(--p4); margin-top: 1px; }
+.card-body { padding: 14px 16px; }
+.card-body-flush { padding: 0; }
+
+/* ── STAT GRID ── */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.stat-card {
+  background: var(--surface); border-radius: var(--r-sm);
+  padding: 14px 14px 12px; box-shadow: var(--shadow); border: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 3px 3px 0 0; }
+.stat-card.c1::before { background: linear-gradient(90deg, var(--p1), var(--p2)); }
+.stat-card.c2::before { background: linear-gradient(90deg, var(--green), #34D399); }
+.stat-card.c3::before { background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+.stat-card.c4::before { background: linear-gradient(90deg, #7C3AED, #A78BFA); }
+.stat-label { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 5px; }
+.stat-val { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 600; color: var(--p1); line-height: 1.1; }
+.stat-sub { font-size: 10px; color: var(--text3); margin-top: 3px; }
+.stat-icon { position: absolute; right: 12px; top: 14px; font-size: 20px; opacity: 0.12; }
+
+/* ── HERO METRIC ── */
+.hero-card {
+  background: linear-gradient(135deg, var(--p1) 0%, var(--p2) 60%, var(--acc2) 100%);
+  border-radius: var(--r); padding: 20px 18px; margin-bottom: 14px;
+  box-shadow: 0 6px 24px rgba(10,36,99,0.25); position: relative; overflow: hidden;
+}
+.hero-card::after { content: '💰'; position: absolute; right: 18px; bottom: 14px; font-size: 48px; opacity: 0.1; }
+.hero-label { font-size: 11px; color: var(--p4); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.hero-val { font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 700; color: #67E8F9; letter-spacing: -1px; }
+.hero-sub { font-size: 11px; color: var(--p4); margin-top: 6px; }
+.hero-meta { display: flex; gap: 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+.hero-meta-item { display: flex; flex-direction: column; gap: 1px; }
+.hero-meta-lbl { font-size: 9.5px; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.4px; }
+.hero-meta-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #93C5FD; font-weight: 600; }
+
+/* ── TABLE MOBILE ── */
+.mob-table { width: 100%; border-collapse: collapse; }
+.mob-table thead th {
+  background: var(--p6); padding: 9px 12px; text-align: left;
+  font-size: 10.5px; font-weight: 700; color: var(--p2);
+  text-transform: uppercase; letter-spacing: 0.4px;
+  border-bottom: 1.5px solid var(--border); white-space: nowrap;
+}
+.mob-table tbody tr { border-bottom: 1px solid var(--p6); transition: background 0.1s; }
+.mob-table tbody tr:last-child { border-bottom: none; }
+.mob-table tbody tr:active { background: var(--p6); }
+.mob-table td { padding: 9px 12px; font-size: 12.5px; vertical-align: middle; }
+.td-r { text-align: right; }
+.td-c { text-align: center; }
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+/* ── INPUT STYLES ── */
+.inp {
+  width: 100%; padding: 10px 13px; border-radius: var(--r-xs);
+  border: 1.5px solid var(--border); font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px; color: var(--text); background: var(--surface); outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s; -webkit-appearance: none;
+}
+.inp:focus { border-color: var(--p3); box-shadow: 0 0 0 3px rgba(59,130,246,0.12); }
+.inp-sm { padding: 7px 10px; font-size: 12.5px; }
+.inp-num { font-family: 'JetBrains Mono', monospace; text-align: right; }
+.inp-inline {
+  border: none; background: transparent; outline: none; font-size: 12.5px;
+  font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text); width: 100%;
+  padding: 3px 0;
+}
+.inp-inline:focus { background: var(--yellow); border-radius: 4px; padding: 3px 6px; }
+.inp-cell {
+  background: var(--yellow); border: 1px dashed rgba(59,130,246,0.3);
+  border-radius: var(--r-xs); padding: 5px 9px; text-align: right;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--p1);
+  font-weight: 600; outline: none; width: 100%; -webkit-appearance: none;
+  transition: all 0.15s;
+}
+.inp-cell:focus { border-color: var(--p3); background: #FEFCE8; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 11.5px; font-weight: 700; color: var(--p1); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; display: block; }
+.select-inp { width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: var(--r-xs); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; color: var(--text); background: var(--surface); outline: none; }
+
+/* ── BADGE ── */
+.badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-blue { background: var(--p5); color: var(--p2); }
+
+/* ── BUTTONS ── */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: var(--r-sm); border: none; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: linear-gradient(135deg, var(--p2), var(--p3)); color: white; box-shadow: 0 2px 10px rgba(27,79,216,0.3); }
+.btn-primary:active { box-shadow: none; }
+.btn-ghost { background: var(--p6); color: var(--p2); border: 1.5px solid var(--p5); }
+.btn-danger { background: var(--red-bg); color: var(--red); }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: var(--r-xs); }
+.btn-icon { padding: 7px; min-width: 32px; }
+.btn-full { width: 100%; }
+.btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.35); }
+.btn-outline:active { background: rgba(255,255,255,0.1); }
+
+/* ── MENU CHIPS ── */
+.chip-scroll { display: flex; gap: 8px; padding: 12px 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.chip-scroll::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+  background: var(--surface); color: var(--text2); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: all 0.15s; font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.chip:active { transform: scale(0.97); }
+.chip.active { background: var(--p2); border-color: var(--p2); color: white; box-shadow: 0 2px 10px rgba(27,79,216,0.25); }
+.chip-add { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; border: 1.5px dashed var(--p3); background: transparent; color: var(--p2); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+/* ── OPEX ITEM ── */
+.opex-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--p6); }
+.opex-item:last-child { border-bottom: none; }
+.opex-label { flex: 1; font-size: 13px; color: var(--text); }
+.opex-input { width: 130px; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: var(--r-xs); font-family: 'JetBrains Mono', monospace; font-size: 12px; text-align: right; outline: none; color: var(--p1); background: var(--surface); -webkit-appearance: none; }
+.opex-input:focus { border-color: var(--p3); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+.toggle { width: 38px; height: 22px; border-radius: 11px; border: none; cursor: pointer; position: relative; transition: background 0.2s; flex-shrink: 0; }
+.toggle.on { background: var(--p2); }
+.toggle.off { background: var(--border); }
+.toggle::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 8px; background: white; top: 3px; transition: left 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+.toggle.on::after { left: 19px; }
+.toggle.off::after { left: 3px; }
+
+/* ── PROGRESS BAR ── */
+.progress { background: var(--p6); border-radius: 4px; height: 7px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--p6); margin: 10px 0; }
+
+/* ── ADD FORM (opex) ── */
+.add-form { padding: 12px 14px; border-top: 1.5px dashed rgba(59,130,246,0.2); background: var(--p6); display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+.add-form-field { display: flex; flex-direction: column; gap: 4px; }
+.add-form-field label { font-size: 10.5px; font-weight: 700; color: var(--p2); text-transform: uppercase; letter-spacing: 0.3px; }
+.add-form-field input { padding: 8px 11px; border: 1.5px solid var(--border); border-radius: var(--r-xs); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; outline: none; background: white; }
+.add-form-field input:focus { border-color: var(--p3); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+.add-form-field.grow { flex: 1; min-width: 140px; }
+.add-form-field.fixed { min-width: 130px; }
+
+/* ── RESULT HIGHLIGHT ── */
+.result-box { background: var(--green-bg); border: 1.5px solid #A7F3D0; border-radius: var(--r-sm); padding: 13px 14px; margin-top: 10px; }
+.result-box .lbl { font-size: 10.5px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+.result-box .val { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: var(--green); }
+
+.result-box-blue { background: var(--p5); border: 1.5px solid var(--p4); border-radius: var(--r-sm); padding: 13px 14px; }
+.result-box-blue .lbl { font-size: 10.5px; font-weight: 700; color: var(--p2); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+.result-box-blue .val { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: var(--p1); }
+
+/* ── SUMMARY ITEMS (ringkasan) ── */
+.perf-item { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--p6); }
+.perf-item:last-child { border-bottom: none; }
+.perf-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.perf-name { flex: 1; font-size: 13px; font-weight: 600; color: var(--text); }
+.perf-margin { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; }
+.perf-profit { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+.bep-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.bep-name { width: 100px; font-size: 11.5px; color: var(--text2); flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bep-bar-wrap { flex: 1; }
+.bep-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--p2); min-width: 55px; text-align: right; flex-shrink: 0; }
+
+.reko-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--p6); }
+.reko-item:last-child { border-bottom: none; }
+.reko-icon { font-size: 18px; flex-shrink: 0; }
+.reko-nama { font-size: 13px; font-weight: 700; color: var(--text); }
+.reko-text { font-size: 11.5px; color: var(--text2); margin-top: 2px; }
+
+/* ── TIP BOX ── */
+.tip { background: var(--p5); border-left: 3px solid var(--p3); border-radius: 0 var(--r-xs) var(--r-xs) 0; padding: 9px 12px; font-size: 12px; color: var(--p2); margin-bottom: 12px; }
+
+/* ── SUMMARY ROW ── */
+.sum-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--p6); }
+.sum-row:last-child { border-bottom: none; }
+.sum-lbl { font-size: 12.5px; color: var(--text2); }
+.sum-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: var(--p1); }
+.sum-row.total { margin-top: 4px; }
+.sum-row.total .sum-lbl { font-weight: 700; color: var(--p1); }
+.sum-row.total .sum-val { font-size: 15px; color: var(--p2); }
+
+/* ── MODAL ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(10,36,99,0.45); z-index: 100; display: none; align-items: flex-end; justify-content: center; backdrop-filter: blur(4px); padding: 0; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: var(--r) var(--r) 0 0; width: 100%; max-height: 80dvh; overflow-y: auto; animation: slideUp 0.28s cubic-bezier(0.34,1.2,0.64,1); padding-bottom: env(safe-area-inset-bottom, 16px); }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--border); margin: 10px auto 6px; }
+.modal-hdr { padding: 10px 18px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.modal-hdr h3 { font-size: 16px; font-weight: 800; color: var(--p1); }
+.modal-body { padding: 18px; }
+.modal-footer { padding: 0 18px 16px; display: flex; gap: 10px; }
+
+/* ── TOAST ── */
+.toast { position: fixed; bottom: calc(var(--nav-h) + 12px); left: 14px; right: 14px; z-index: 200; background: var(--p1); color: white; padding: 12px 16px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-md); display: flex; align-items: center; gap: 8px; transform: translateY(20px); opacity: 0; transition: all 0.3s cubic-bezier(0.34,1.2,0.64,1); }
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 36px 20px; }
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+.empty p { font-size: 13px; color: var(--text3); }
+
+/* ── HORIZONTAL SCROLL TABLE ── */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* ── SECTION ── */
+.section-hdr { font-size: 11.5px; font-weight: 800; color: var(--p2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid var(--p5); }
+
+/* ── PARAM CARD ── */
+.param-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--p6); }
+.param-row:last-child { border-bottom: none; }
+.param-lbl { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+.param-input { width: 130px; padding: 8px 11px; border: 1.5px solid var(--border); border-radius: var(--r-xs); font-family: 'JetBrains Mono', monospace; font-size: 13px; text-align: right; outline: none; -webkit-appearance: none; }
+.param-input:focus { border-color: var(--p3); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+
+/* ── HPP ROW CARD (instead of table for mobile) ── */
+.hpp-item { background: var(--surface); border-radius: var(--r-sm); padding: 13px 14px; margin-bottom: 10px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+.hpp-item-name { font-size: 14px; font-weight: 700; color: var(--p1); margin-bottom: 10px; }
+.hpp-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+.hpp-row-lbl { font-size: 11.5px; color: var(--text2); }
+.hpp-row-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text); font-weight: 600; }
+.hpp-total-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1.5px solid var(--p5); }
+.hpp-total-lbl { font-size: 12px; font-weight: 700; color: var(--p1); }
+.hpp-total-val { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; color: var(--p2); }
+
+/* ── HJ ITEM (harga jual card) ── */
+.hj-item { background: var(--surface); border-radius: var(--r-sm); padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+.hj-item-name { font-size: 14px; font-weight: 700; color: var(--p1); margin-bottom: 12px; }
+.hj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.hj-metric { background: var(--p6); border-radius: var(--r-xs); padding: 8px 10px; }
+.hj-metric-lbl { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 2px; }
+.hj-metric-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: var(--p1); }
+.hj-input-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.hj-input-label { font-size: 12px; font-weight: 600; color: var(--text2); flex: 1; }
+.hj-profit-row { display: flex; justify-content: space-between; align-items: center; background: var(--green-bg); border-radius: var(--r-xs); padding: 9px 11px; }
+.hj-profit-lbl { font-size: 11.5px; font-weight: 600; color: var(--green); }
+.hj-profit-val { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-left">
+    <div class="app-logo">🍳</div>
+    <div>
+      <div class="app-name">KalkulasiHPP</div>
+      <div class="app-sub">UMKM Kuliner Indonesia</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="hdr-btn" onclick="exportData()" title="Simpan Data">💾</button>
+    <button class="hdr-btn" onclick="importData()" title="Muat Data">📂</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main-scroll">
+
+  <!-- ══ PANEL: DASHBOARD ══ -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="hero-card">
+      <div class="hero-label">Est. Profit Harian</div>
+      <div class="hero-val" id="dash-profit-harian">Rp 0</div>
+      <div class="hero-sub">dari semua menu aktif</div>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <div class="hero-meta-lbl">Profit Bulanan</div>
+          <div class="hero-meta-val" id="dash-profit-bulanan">Rp 0</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-lbl">Total Menu</div>
+          <div class="hero-meta-val" id="dash-total-menu">0</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-lbl">BEP/hari</div>
+          <div class="hero-meta-val" id="dash-bep">0 porsi</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card c1">
+        <div class="stat-label">Rata-rata HPP</div>
+        <div class="stat-val" id="dash-avg-hpp">Rp 0</div>
+        <div class="stat-sub">per porsi</div>
+        <div class="stat-icon">📊</div>
+      </div>
+      <div class="stat-card c2">
+        <div class="stat-label">Total Operasional</div>
+        <div class="stat-val" id="dash-total-oh">Rp 0</div>
+        <div class="stat-sub">per bulan</div>
+        <div class="stat-icon">🏠</div>
+      </div>
+      <div class="stat-card c3">
+        <div class="stat-label">Operasional/Porsi</div>
+        <div class="stat-val" id="dash-oh-porsi">Rp 0</div>
+        <div class="stat-sub">overhead per porsi</div>
+        <div class="stat-icon">⚙️</div>
+      </div>
+      <div class="stat-card c4">
+        <div class="stat-label">Target Margin</div>
+        <div class="stat-val" id="dash-margin">30%</div>
+        <div class="stat-sub">keuntungan target</div>
+        <div class="stat-icon">🎯</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><div><h3>Performa Menu</h3><p>Margin & profit harian tiap menu</p></div></div>
+      <div class="card-body-flush" id="dash-perf-list">
+        <div class="empty"><div class="empty-icon">📋</div><p>Belum ada menu</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL: BAHAN ══ -->
+  <div class="panel" id="panel-bahan">
+    <div class="page-title">
+      <h2>Database Bahan</h2>
+      <p>60 bahan baku dengan harga pasar Indonesia 2025</p>
+    </div>
+    <div class="tip">💡 Harga dalam satuan terkecil (per gram/ml/butir) untuk akurasi kalkulasi resep</div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div><h3>Daftar Bahan Baku</h3><p>Ketuk harga untuk mengedit</p></div>
+        <button class="btn btn-sm btn-outline" onclick="addBahanRow()">+ Tambah</button>
+      </div>
+      <div class="card-body-flush table-scroll">
+        <table class="mob-table" id="tabel-bahan">
+          <thead>
+            <tr>
+              <th style="width:36px">No</th>
+              <th style="min-width:140px">Nama Bahan</th>
+              <th style="width:55px">Satuan</th>
+              <th class="td-r" style="min-width:110px">Harga (Rp)</th>
+              <th style="min-width:90px">Kategori</th>
+              <th style="width:36px"></th>
+            </tr>
+          </thead>
+          <tbody id="bahan-tbody"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-ghost btn-full" style="border-radius:0;border-top:1px solid var(--border);padding:12px" onclick="addBahanRow()">＋ Tambah bahan baru</button>
+    </div>
+  </div>
+
+  <!-- ══ PANEL: RESEP ══ -->
+  <div class="panel" id="panel-resep">
+    <div class="page-title"><h2>Resep Menu</h2><p>Komposisi bahan per porsi</p></div>
+
+    <div class="card">
+      <div class="chip-scroll" id="menu-chips"></div>
+      <div id="resep-content">
+        <div class="card-hdr">
+          <div><h3 id="resep-menu-title">Pilih menu</h3><p>Biaya bahan per porsi</p></div>
+          <button class="btn btn-sm btn-outline" onclick="addResepRow()">+ Bahan</button>
+        </div>
+        <div class="card-body-flush table-scroll">
+          <table class="mob-table" id="tabel-resep">
+            <thead>
+              <tr>
+                <th style="width:28px">No</th>
+                <th style="min-width:130px">Bahan</th>
+                <th class="td-r" style="min-width:80px">Jumlah</th>
+                <th class="td-r" style="min-width:100px">Harga Sat.</th>
+                <th class="td-r" style="min-width:100px">Biaya</th>
+                <th style="width:32px"></th>
+              </tr>
+            </thead>
+            <tbody id="resep-tbody"></tbody>
+          </table>
+        </div>
+        <div style="padding:10px 14px;background:var(--p5);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11.5px;font-weight:700;color:var(--p1)">TOTAL BIAYA BAHAN/PORSI</span>
+          <span class="mono" style="font-size:15px;font-weight:700;color:var(--p2)" id="total-biaya-bahan">Rp 0</span>
+        </div>
+        <button class="btn btn-ghost btn-full" style="border-radius:0;border-top:1px dashed var(--border);padding:11px" onclick="addResepRow()">＋ Tambah bahan</button>
+      </div>
+      <div style="padding:12px 14px;border-top:1px solid var(--border);display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="openAddMenuModal()">＋ Menu Baru</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCurrentMenu()">🗑 Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL: OPERASIONAL ══ -->
+  <div class="panel" id="panel-opex">
+    <div class="page-title"><h2>Biaya Operasional</h2><p>Biaya tetap bulanan usaha</p></div>
+
+    <div class="card">
+      <div class="card-hdr" style="background:linear-gradient(135deg,#0369A1,#0EA5E9)">
+        <div><h3>Parameter Produksi</h3><p>Dasar kalkulasi overhead per porsi</p></div>
+      </div>
+      <div class="card-body">
+        <div class="param-row">
+          <div class="param-lbl">Estimasi Porsi/Bulan</div>
+          <input class="param-input" type="number" id="est-porsi" value="4500" min="1" oninput="recalcAll()">
+        </div>
+        <div class="param-row">
+          <div class="param-lbl">Target Margin (%)</div>
+          <input class="param-input" type="number" id="target-margin" value="30" min="0" max="100" oninput="recalcAll()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr" style="background:linear-gradient(135deg,#0369A1,#0EA5E9)">
+        <div><h3>Daftar Biaya Tetap</h3><p>Toggle on/off sesuai kondisi usaha</p></div>
+      </div>
+      <div style="padding:4px 14px" id="overhead-list"></div>
+      <div class="add-form">
+        <div class="add-form-field grow">
+          <label>Nama Biaya</label>
+          <input id="opex-nama-input" type="text" placeholder="cth: Sewa Tempat" onkeydown="if(event.key==='Enter')saveOpexItem()">
+        </div>
+        <div class="add-form-field fixed">
+          <label>Jumlah (Rp/bulan)</label>
+          <input id="opex-nilai-input" type="number" placeholder="500000" min="0" onkeydown="if(event.key==='Enter')saveOpexItem()">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveOpexItem()">＋</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr" style="background:linear-gradient(135deg,var(--p1),var(--p2))">
+        <div><h3>Hasil Kalkulasi</h3></div>
+      </div>
+      <div class="card-body">
+        <div class="sum-row"><span class="sum-lbl">Total Biaya Operasional</span><span class="sum-val" id="total-overhead-display">Rp 0</span></div>
+        <div class="sum-row"><span class="sum-lbl">Estimasi Porsi/Bulan</span><span class="sum-val" id="est-porsi-display">0</span></div>
+        <div class="result-box-blue" style="margin-top:10px">
+          <div class="lbl">Operasional per Porsi</div>
+          <div class="val" id="overhead-per-porsi">Rp 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANEL: HPP ══ -->
+  <div class="panel" id="panel-hpp">
+    <div class="page-title"><h2>HPP per Menu</h2><p>Harga Pokok Produksi otomatis</p></div>
+
+    <div class="stat-grid">
+      <div class="stat-card c1"><div class="stat-label">Total Menu</div><div class="stat-val" id="stat-total-menu">0</div><div class="stat-icon">🍽</div></div>
+      <div class="stat-card c4"><div class="stat-label">Rata-rata HPP</div><div class="stat-val" id="stat-avg-hpp">Rp 0</div><div class="stat-sub">per porsi</div><div class="stat-icon">📊</div></div>
+    </div>
+
+    <div id="hpp-list"></div>
+    <div id="hpp-empty" class="empty" style="display:none"><div class="empty-icon">📋</div><p>Belum ada menu. Tambahkan menu di tab Resep.</p></div>
+  </div>
+
+  <!-- ══ PANEL: HARGA JUAL ══ -->
+  <div class="panel" id="panel-hj">
+    <div class="page-title"><h2>Harga Jual</h2><p>Set harga & pantau profitabilitas</p></div>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="btn btn-primary btn-sm" style="flex:1" onclick="autoFixHargaJual()">⚡ Auto-Fix Harga Jual</button>
+    </div>
+
+    <div id="hj-list"></div>
+    <div id="hj-empty" class="empty" style="display:none"><div class="empty-icon">💰</div><p>Belum ada menu</p></div>
+
+    <div class="card" id="hj-summary-card" style="margin-top:4px">
+      <div class="card-hdr"><div><h3>Ringkasan Profit</h3></div></div>
+      <div class="card-body">
+        <div class="sum-row"><span class="sum-lbl">Est. Profit Harian</span><span class="sum-val" id="hjs-harian">Rp 0</span></div>
+        <div class="sum-row"><span class="sum-lbl">Est. Profit Bulanan</span><span class="sum-val" id="hjs-bulanan">Rp 0</span></div>
+        <div class="sum-row total"><span class="sum-lbl">ROI vs Operasional</span><span class="sum-val" id="hjs-roi">—</span></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('dashboard')" id="nav-dashboard">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Dashboard</div>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="switchTab('bahan')" id="nav-bahan">
+    <div class="nav-icon">🛒</div>
+    <div class="nav-label">Bahan</div>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="switchTab('resep')" id="nav-resep">
+    <div class="nav-icon">📋</div>
+    <div class="nav-label">Resep</div>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="switchTab('opex')" id="nav-opex">
+    <div class="nav-icon">💡</div>
+    <div class="nav-label">Operasional</div>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="switchTab('hpp')" id="nav-hpp">
+    <div class="nav-icon">📊</div>
+    <div class="nav-label">HPP</div>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" onclick="switchTab('hj')" id="nav-hj">
+    <div class="nav-icon">💰</div>
+    <div class="nav-label">Harga Jual</div>
+    <div class="nav-dot"></div>
+  </button>
+</nav>
+
+<!-- MODAL: Tambah Menu -->
+<div class="modal-overlay" id="modal-add-menu">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-hdr">
+      <h3>➕ Menu Baru</h3>
+      <button class="btn btn-ghost btn-icon btn-sm" onclick="closeModal('modal-add-menu')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nama Menu</label>
+        <input class="inp" type="text" id="new-menu-name" placeholder="cth: Nasi Goreng Spesial">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick="closeModal('modal-add-menu')">Batal</button>
+      <button class="btn btn-primary btn-sm" style="flex:2" onclick="saveNewMenu()">✓ Simpan Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let state = {
+  bahan: [
+    { kode:'BH001',nama:'Beras Premium',satuan:'gram',harga:16,kategori:'Bahan Utama' },
+    { kode:'BH002',nama:'Tepung Terigu Protein Sedang',satuan:'gram',harga:14,kategori:'Bahan Utama' },
+    { kode:'BH003',nama:'Tepung Terigu Protein Tinggi',satuan:'gram',harga:16,kategori:'Bahan Utama' },
+    { kode:'BH004',nama:'Tepung Tapioka',satuan:'gram',harga:12,kategori:'Bahan Utama' },
+    { kode:'BH005',nama:'Mie Kuning Basah',satuan:'gram',harga:18,kategori:'Bahan Utama' },
+    { kode:'BH006',nama:'Mie Kering / Bihun',satuan:'gram',harga:22,kategori:'Bahan Utama' },
+    { kode:'BH007',nama:'Ayam Potong',satuan:'gram',harga:38,kategori:'Protein' },
+    { kode:'BH008',nama:'Daging Sapi',satuan:'gram',harga:135,kategori:'Protein' },
+    { kode:'BH009',nama:'Telur Ayam',satuan:'butir',harga:2200,kategori:'Protein' },
+    { kode:'BH010',nama:'Ikan Lele',satuan:'gram',harga:28,kategori:'Protein' },
+    { kode:'BH011',nama:'Ikan Tuna',satuan:'gram',harga:55,kategori:'Protein' },
+    { kode:'BH012',nama:'Udang Segar',satuan:'gram',harga:95,kategori:'Protein' },
+    { kode:'BH013',nama:'Tahu Putih',satuan:'gram',harga:12,kategori:'Protein' },
+    { kode:'BH014',nama:'Tempe',satuan:'gram',harga:14,kategori:'Protein' },
+    { kode:'BH015',nama:'Bakso Sapi',satuan:'gram',harga:65,kategori:'Protein' },
+    { kode:'BH016',nama:'Bawang Merah',satuan:'gram',harga:42,kategori:'Bumbu' },
+    { kode:'BH017',nama:'Bawang Putih',satuan:'gram',harga:48,kategori:'Bumbu' },
+    { kode:'BH018',nama:'Cabai Merah Keriting',satuan:'gram',harga:55,kategori:'Bumbu' },
+    { kode:'BH019',nama:'Cabai Rawit Merah',satuan:'gram',harga:70,kategori:'Bumbu' },
+    { kode:'BH020',nama:'Cabai Rawit Hijau',satuan:'gram',harga:55,kategori:'Bumbu' },
+    { kode:'BH021',nama:'Jahe',satuan:'gram',harga:28,kategori:'Bumbu' },
+    { kode:'BH022',nama:'Kunyit',satuan:'gram',harga:22,kategori:'Bumbu' },
+    { kode:'BH023',nama:'Kemiri',satuan:'gram',harga:60,kategori:'Bumbu' },
+    { kode:'BH024',nama:'Ketumbar Bubuk',satuan:'gram',harga:45,kategori:'Bumbu' },
+    { kode:'BH025',nama:'Lada Bubuk',satuan:'gram',harga:80,kategori:'Bumbu' },
+    { kode:'BH026',nama:'Garam Halus',satuan:'gram',harga:4,kategori:'Bumbu' },
+    { kode:'BH027',nama:'Gula Pasir',satuan:'gram',harga:16,kategori:'Bumbu' },
+    { kode:'BH028',nama:'Gula Merah / Gula Jawa',satuan:'gram',harga:22,kategori:'Bumbu' },
+    { kode:'BH029',nama:'Penyedap Rasa (Royco)',satuan:'gram',harga:35,kategori:'Bumbu' },
+    { kode:'BH030',nama:'Kecap Manis',satuan:'ml',harga:22,kategori:'Saus & Kondimen' },
+    { kode:'BH031',nama:'Kecap Asin',satuan:'ml',harga:18,kategori:'Saus & Kondimen' },
+    { kode:'BH032',nama:'Saus Tomat',satuan:'ml',harga:18,kategori:'Saus & Kondimen' },
+    { kode:'BH033',nama:'Saus Sambal',satuan:'ml',harga:22,kategori:'Saus & Kondimen' },
+    { kode:'BH034',nama:'Saos Tiram',satuan:'ml',harga:30,kategori:'Saus & Kondimen' },
+    { kode:'BH035',nama:'Mayones',satuan:'gram',harga:48,kategori:'Saus & Kondimen' },
+    { kode:'BH036',nama:'Minyak Goreng Sawit',satuan:'ml',harga:19,kategori:'Minyak & Lemak' },
+    { kode:'BH037',nama:'Mentega / Margarin',satuan:'gram',harga:55,kategori:'Minyak & Lemak' },
+    { kode:'BH038',nama:'Minyak Wijen',satuan:'ml',harga:60,kategori:'Minyak & Lemak' },
+    { kode:'BH039',nama:'Santan Kara',satuan:'ml',harga:42,kategori:'Bahan Cair' },
+    { kode:'BH040',nama:'Susu Cair Full Cream',satuan:'ml',harga:18,kategori:'Bahan Cair' },
+    { kode:'BH041',nama:'Susu Kental Manis',satuan:'ml',harga:28,kategori:'Bahan Cair' },
+    { kode:'BH042',nama:'Air Kaldu Ayam',satuan:'ml',harga:3,kategori:'Bahan Cair' },
+    { kode:'BH043',nama:'Kubis / Kol',satuan:'gram',harga:8,kategori:'Sayuran' },
+    { kode:'BH044',nama:'Wortel',satuan:'gram',harga:14,kategori:'Sayuran' },
+    { kode:'BH045',nama:'Tomat',satuan:'gram',harga:14,kategori:'Sayuran' },
+    { kode:'BH046',nama:'Daun Bawang',satuan:'gram',harga:18,kategori:'Sayuran' },
+    { kode:'BH047',nama:'Daun Seledri',satuan:'gram',harga:20,kategori:'Sayuran' },
+    { kode:'BH048',nama:'Tauge',satuan:'gram',harga:12,kategori:'Sayuran' },
+    { kode:'BH049',nama:'Selada Keriting',satuan:'gram',harga:22,kategori:'Sayuran' },
+    { kode:'BH050',nama:'Timun',satuan:'gram',harga:8,kategori:'Sayuran' },
+    { kode:'BH051',nama:'Ragi Instant',satuan:'gram',harga:120,kategori:'Bahan Kue' },
+    { kode:'BH052',nama:'Baking Powder',satuan:'gram',harga:85,kategori:'Bahan Kue' },
+    { kode:'BH053',nama:'Cokelat Bubuk',satuan:'gram',harga:180,kategori:'Bahan Kue' },
+    { kode:'BH054',nama:'Keju Parut',satuan:'gram',harga:120,kategori:'Bahan Kue' },
+    { kode:'BH055',nama:'Meses Cokelat',satuan:'gram',harga:75,kategori:'Bahan Kue' },
+    { kode:'BH056',nama:'Teh Celup / Bubuk',satuan:'gram',harga:40,kategori:'Minuman' },
+    { kode:'BH057',nama:'Kopi Robusta',satuan:'gram',harga:90,kategori:'Minuman' },
+    { kode:'BH058',nama:'Sirup Rasa',satuan:'ml',harga:25,kategori:'Minuman' },
+    { kode:'BH059',nama:'Es Batu',satuan:'gram',harga:2,kategori:'Minuman' },
+    { kode:'BH060',nama:'Jeruk Peras',satuan:'buah',harga:2500,kategori:'Minuman' },
+  ],
+  menus: [
+    { nama:'Nasi Goreng Spesial', hargaJual:20000, porsiHari:40, bahan:[
+      {kode:'BH001',jumlah:180},{kode:'BH007',jumlah:75},{kode:'BH009',jumlah:1},
+      {kode:'BH016',jumlah:20},{kode:'BH017',jumlah:10},{kode:'BH018',jumlah:10},
+      {kode:'BH030',jumlah:15},{kode:'BH036',jumlah:25},{kode:'BH026',jumlah:3},
+      {kode:'BH025',jumlah:1},{kode:'BH029',jumlah:2},{kode:'BH046',jumlah:5},{kode:'BH050',jumlah:30}
+    ]},
+    { nama:'Ayam Geprek Sambal Bawang', hargaJual:25000, porsiHari:40, bahan:[
+      {kode:'BH007',jumlah:150},{kode:'BH002',jumlah:60},{kode:'BH009',jumlah:1},
+      {kode:'BH019',jumlah:15},{kode:'BH017',jumlah:15},{kode:'BH016',jumlah:10},
+      {kode:'BH036',jumlah:80},{kode:'BH026',jumlah:3},{kode:'BH025',jumlah:2},
+      {kode:'BH029',jumlah:2},{kode:'BH001',jumlah:180}
+    ]},
+    { nama:'Mie Ayam Bakso', hargaJual:18000, porsiHari:50, bahan:[
+      {kode:'BH005',jumlah:100},{kode:'BH007',jumlah:60},{kode:'BH015',jumlah:50},
+      {kode:'BH016',jumlah:15},{kode:'BH017',jumlah:10},{kode:'BH046',jumlah:8},
+      {kode:'BH047',jumlah:5},{kode:'BH030',jumlah:10},{kode:'BH031',jumlah:5},
+      {kode:'BH038',jumlah:5},{kode:'BH042',jumlah:300},{kode:'BH026',jumlah:3},{kode:'BH025',jumlah:1}
+    ]},
+    { nama:'Martabak Manis Spesial', hargaJual:35000, porsiHari:20, bahan:[
+      {kode:'BH002',jumlah:120},{kode:'BH009',jumlah:2},{kode:'BH027',jumlah:60},
+      {kode:'BH040',jumlah:150},{kode:'BH037',jumlah:40},{kode:'BH053',jumlah:20},
+      {kode:'BH054',jumlah:30},{kode:'BH055',jumlah:30},{kode:'BH051',jumlah:3},{kode:'BH026',jumlah:2}
+    ]},
+    { nama:'Es Teh Manis / Es Jeruk', hargaJual:6000, porsiHari:50, bahan:[
+      {kode:'BH056',jumlah:3},{kode:'BH027',jumlah:25},{kode:'BH059',jumlah:150}
+    ]},
+  ],
+  overhead:[
+    {nama:'Sewa Tempat / Kios',nilai:3000000,aktif:true},
+    {nama:'Listrik',nilai:600000,aktif:true},
+    {nama:'Gas LPG 3 Kg (4 tabung)',nilai:280000,aktif:true},
+    {nama:'Air (PAM / Galon)',nilai:150000,aktif:true},
+    {nama:'Gaji Karyawan (1 orang)',nilai:2500000,aktif:true},
+    {nama:'Internet & Wifi',nilai:200000,aktif:true},
+    {nama:'Kemasan (Dos, Plastik, Sendok)',nilai:350000,aktif:true},
+    {nama:'Sabun & Kebersihan',nilai:100000,aktif:true},
+    {nama:'Penyusutan Peralatan Masak',nilai:200000,aktif:true},
+    {nama:'Biaya Promosi (IG, Grabfood, dll)',nilai:300000,aktif:true},
+    {nama:'Transportasi Belanja Bahan',nilai:150000,aktif:true},
+    {nama:'Biaya Tak Terduga / Cadangan',nilai:200000,aktif:true},
+  ],
+  estPorsi:4500,
+  targetMargin:30,
+  activeMenu:0,
+};
+
+// ══════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════
+const fmt  = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+const fmtS = n => { if(n>=1000000) return 'Rp'+(n/1000000).toFixed(1)+'jt'; if(n>=1000) return 'Rp'+(n/1000).toFixed(0)+'rb'; return fmt(n); };
+const pct  = n => (n*100).toFixed(1)+'%';
+const COLORS = ['#1B4FD8','#059669','#0EA5E9','#7C3AED','#DC2626','#D97706','#0D9488','#9333EA'];
+
+const getBahan = k => state.bahan.find(b => b.kode === k);
+const calcBiayaBahan = menu => menu.bahan.reduce((s,i)=>{ const b=getBahan(i.kode); return s+(b?b.harga*i.jumlah:0); },0);
+const getTotalOverhead = () => state.overhead.filter(o=>o.aktif).reduce((s,o)=>s+o.nilai,0);
+const getOverheadPerPorsi = () => getTotalOverhead() / (state.estPorsi||1);
+const getHPP = menu => calcBiayaBahan(menu) + getOverheadPerPorsi();
+const getMarginAktual = menu => { const hj=menu.hargaJual||0; const hpp=getHPP(menu); return hj>0?(hj-hpp)/hj:0; };
+
+function statusMargin(m) {
+  if(m>=0.30) return {label:'✅ Sangat Baik', cls:'badge-green'};
+  if(m>=0.20) return {label:'✅ Baik', cls:'badge-green'};
+  if(m>=0.10) return {label:'⚠️ Perlu Review', cls:'badge-amber'};
+  if(m>0)     return {label:'❌ Margin Tipis', cls:'badge-red'};
+  return {label:'❌ Rugi', cls:'badge-red'};
+}
+
+function nextKode() {
+  const nums = state.bahan.map(b=>parseInt(b.kode.replace('BH',''))||0);
+  return 'BH'+String((nums.length?Math.max(...nums):0)+1).padStart(3,'0');
+}
+
+// ══════════════════════════════════════════════════════
+// AUTO-FIX
+// ══════════════════════════════════════════════════════
+function autoFixHargaJual() {
+  const margin = (state.targetMargin||30)/100;
+  let fixed=0;
+  state.menus.forEach(menu=>{
+    const hpp=getHPP(menu);
+    const hjMin = margin<1 ? hpp/(1-margin) : hpp;
+    if((menu.hargaJual||0) < hjMin) {
+      menu.hargaJual = Math.ceil(hjMin/1000)*1000;
+      fixed++;
+    }
+  });
+  if(fixed>0) {
+    showToast(`⚡ ${fixed} harga disesuaikan otomatis agar tidak rugi`);
+    renderHJ(); renderHPP(); renderDashboard();
+  } else {
+    showToast('✅ Semua harga sudah profitable!');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER BAHAN
+// ══════════════════════════════════════════════════════
+function renderBahan() {
+  const tbody = document.getElementById('bahan-tbody');
+  tbody.innerHTML = '';
+  const cats = ['Bahan Utama','Bahan Cair','Protein','Bumbu','Saus & Kondimen','Minyak & Lemak','Sayuran','Bahan Kue','Minuman','Lainnya'];
+  state.bahan.forEach((b,i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="td-c" style="color:var(--text3);font-size:11px">${i+1}</td>
+      <td><input class="inp-inline bahan-nama" data-idx="${i}" value="${b.nama}" placeholder="Nama bahan"></td>
+      <td><input class="inp-inline" data-idx="${i}" data-field="satuan" value="${b.satuan}" style="width:52px;font-size:11.5px;color:var(--text3)"></td>
+      <td class="td-r"><input class="inp-cell bahan-harga" data-idx="${i}" type="number" min="0" step="any" value="${b.harga}" style="width:95px"></td>
+      <td>
+        <select class="select-inp" data-idx="${i}" data-field="kategori" style="font-size:11px;padding:4px 6px">
+          ${cats.map(c=>`<option${c===b.kategori?' selected':''}>${c}</option>`).join('')}
+        </select>
+      </td>
+      <td class="td-c"><button class="btn btn-danger btn-icon btn-sm" onclick="deleteBahan(${i})">🗑</button></td>`;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('.bahan-nama').forEach(inp => {
+    inp.addEventListener('focus', ()=>{ inp.style.background='var(--yellow)'; inp.style.borderRadius='4px'; inp.style.padding='3px 6px'; });
+    inp.addEventListener('blur',  ()=>{ inp.style.background=''; inp.style.padding='3px 0'; });
+    inp.addEventListener('input', ()=>{ state.bahan[+inp.dataset.idx].nama=inp.value; recalcAll(); });
+  });
+  tbody.querySelectorAll('[data-field="satuan"]').forEach(inp=>{
+    inp.addEventListener('change',()=>{ state.bahan[+inp.dataset.idx].satuan=inp.value; });
+  });
+  tbody.querySelectorAll('[data-field="kategori"]').forEach(sel=>{
+    sel.addEventListener('change',()=>{ state.bahan[+sel.dataset.idx].kategori=sel.value; });
+  });
+  tbody.querySelectorAll('.bahan-harga').forEach(inp=>{
+    inp.addEventListener('focus',()=>inp.select());
+    inp.addEventListener('input',()=>{
+      const v=parseFloat(inp.value);
+      state.bahan[+inp.dataset.idx].harga=isNaN(v)?0:v;
+      recalcAll();
+    });
+  });
+}
+
+function addBahanRow() {
+  state.bahan.push({kode:nextKode(),nama:'',satuan:'gram',harga:0,kategori:'Bahan Utama'});
+  renderBahan();
+  setTimeout(()=>{ const rows=document.querySelectorAll('#bahan-tbody tr'); if(rows.length) rows[rows.length-1].querySelector('.bahan-nama')?.focus(); },50);
+  showToast('Baris bahan ditambahkan');
+}
+
+function deleteBahan(i) {
+  if(!confirm(`Hapus "${state.bahan[i].nama||'bahan ini'}"?`)) return;
+  state.bahan.splice(i,1); renderBahan(); recalcAll();
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER RESEP
+// ══════════════════════════════════════════════════════
+function renderMenuChips() {
+  const wrap = document.getElementById('menu-chips');
+  wrap.innerHTML = state.menus.map((m,i)=>
+    `<button class="chip${state.activeMenu===i?' active':''}" onclick="selectMenu(${i})">${m.nama}</button>`
+  ).join('') + `<button class="chip-add" onclick="openAddMenuModal()">＋ Baru</button>`;
+}
+
+function selectMenu(i) {
+  state.activeMenu=i; renderMenuChips(); renderResep();
+}
+
+function renderResep() {
+  const menu=state.menus[state.activeMenu];
+  if(!menu) return;
+  document.getElementById('resep-menu-title').textContent=menu.nama;
+  const tbody=document.getElementById('resep-tbody');
+  tbody.innerHTML='';
+  let total=0;
+  menu.bahan.forEach((item,j)=>{
+    const b=getBahan(item.kode);
+    const harga=b?b.harga:0;
+    const biaya=harga*item.jumlah;
+    total+=biaya;
+    const opts=state.bahan.map(bh=>`<option value="${bh.kode}"${bh.kode===item.kode?' selected':''}>${bh.nama}</option>`).join('');
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="td-c" style="color:var(--text3);font-size:11px">${j+1}</td>
+      <td>
+        <select class="select-inp resep-bahan" data-j="${j}" style="font-size:11.5px;min-width:120px">
+          <option value="">— Pilih —</option>${opts}
+        </select>
+      </td>
+      <td class="td-r"><input class="inp-cell resep-jumlah" data-j="${j}" type="number" min="0" step="any" value="${item.jumlah}" style="width:72px"></td>
+      <td class="td-r mono" style="color:var(--text3);font-size:11.5px">${fmt(harga)}</td>
+      <td class="td-r mono" style="font-weight:600;color:var(--p2);font-size:12px">${fmt(biaya)}</td>
+      <td class="td-c"><button class="btn btn-danger btn-icon btn-sm" onclick="deleteResepRow(${j})">🗑</button></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('total-biaya-bahan').textContent=fmt(total);
+
+  tbody.querySelectorAll('.resep-bahan').forEach(sel=>{
+    sel.addEventListener('change',()=>{ menu.bahan[+sel.dataset.j].kode=sel.value; renderResep(); recalcAll(); });
+  });
+  tbody.querySelectorAll('.resep-jumlah').forEach(inp=>{
+    inp.addEventListener('focus',()=>inp.select());
+    inp.addEventListener('input',()=>{
+      const v=parseFloat(inp.value);
+      menu.bahan[+inp.dataset.j].jumlah=isNaN(v)?0:v;
+      renderResep(); recalcAll();
+    });
+  });
+}
+
+function addResepRow() {
+  if(!state.menus.length){ openAddMenuModal(); return; }
+  state.menus[state.activeMenu].bahan.push({kode:state.bahan[0]?.kode||'',jumlah:0});
+  renderResep(); recalcAll();
+}
+
+function deleteResepRow(j) {
+  state.menus[state.activeMenu].bahan.splice(j,1); renderResep(); recalcAll();
+}
+
+function deleteCurrentMenu() {
+  const m=state.menus[state.activeMenu];
+  if(!m||!confirm(`Hapus menu "${m.nama}"?`)) return;
+  state.menus.splice(state.activeMenu,1);
+  state.activeMenu=Math.max(0,state.activeMenu-1);
+  renderMenuChips(); renderResep(); recalcAll();
+  showToast('Menu dihapus');
+}
+
+function openAddMenuModal() {
+  document.getElementById('new-menu-name').value='';
+  document.getElementById('modal-add-menu').classList.add('open');
+  setTimeout(()=>document.getElementById('new-menu-name').focus(),300);
+}
+
+function saveNewMenu() {
+  const nama=document.getElementById('new-menu-name').value.trim();
+  if(!nama){ showToast('⚠️ Nama menu tidak boleh kosong'); return; }
+  state.menus.push({nama,hargaJual:0,porsiHari:10,bahan:[]});
+  state.activeMenu=state.menus.length-1;
+  closeModal('modal-add-menu');
+  renderMenuChips(); renderResep(); recalcAll();
+  showToast(`Menu "${nama}" ditambahkan!`);
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// ══════════════════════════════════════════════════════
+// RENDER OVERHEAD
+// ══════════════════════════════════════════════════════
+function renderOverhead() {
+  const list=document.getElementById('overhead-list');
+  list.innerHTML='';
+  state.overhead.forEach((o,i)=>{
+    const div=document.createElement('div');
+    div.className='opex-item';
+    div.innerHTML=`
+      <button class="toggle ${o.aktif?'on':'off'}" onclick="toggleOverhead(${i})"></button>
+      <span class="opex-label" style="${o.aktif?'':'opacity:0.4;text-decoration:line-through'}">${o.nama}</span>
+      <input class="opex-input" type="number" data-idx="${i}" value="${o.nilai}" style="${o.aktif?'':'opacity:0.35'}">
+      <button class="btn btn-danger btn-icon btn-sm" onclick="deleteOverheadItem(${i})">🗑</button>`;
+    list.appendChild(div);
+  });
+  list.querySelectorAll('.opex-input').forEach(inp=>{
+    inp.addEventListener('focus',()=>inp.select());
+    inp.addEventListener('input',()=>{
+      const v=parseFloat(inp.value);
+      state.overhead[+inp.dataset.idx].nilai=isNaN(v)?0:v;
+      updateOpexDisplay(); renderHPP(); renderHJ(); renderDashboard();
+    });
+  });
+  updateOpexDisplay();
+}
+
+function toggleOverhead(i){
+  state.overhead[i].aktif=!state.overhead[i].aktif;
+  renderOverhead(); recalcAll();
+}
+
+function deleteOverheadItem(i){
+  state.overhead.splice(i,1); renderOverhead(); recalcAll();
+}
+
+function saveOpexItem(){
+  const namaEl=document.getElementById('opex-nama-input');
+  const nilaiEl=document.getElementById('opex-nilai-input');
+  const nama=namaEl.value.trim();
+  if(!nama){ namaEl.style.borderColor='var(--red)'; namaEl.focus(); return; }
+  namaEl.style.borderColor='';
+  const nilai=parseFloat(nilaiEl.value)||0;
+  state.overhead.push({nama,nilai,aktif:true});
+  namaEl.value=''; nilaiEl.value='';
+  namaEl.focus();
+  renderOverhead(); recalcAll();
+  showToast(`"${nama}" ditambahkan!`);
+}
+
+function updateOpexDisplay(){
+  const total=getTotalOverhead();
+  const ohpp=getOverheadPerPorsi();
+  document.getElementById('total-overhead-display').textContent=fmt(total);
+  document.getElementById('est-porsi-display').textContent=(state.estPorsi||0).toLocaleString('id-ID')+' porsi';
+  document.getElementById('overhead-per-porsi').textContent=fmt(ohpp);
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER HPP
+// ══════════════════════════════════════════════════════
+function renderHPP(){
+  const list=document.getElementById('hpp-list');
+  const empty=document.getElementById('hpp-empty');
+  list.innerHTML='';
+  if(!state.menus.length){ empty.style.display='block'; return; }
+  empty.style.display='none';
+  const ohpp=getOverheadPerPorsi();
+  const margin=(state.targetMargin||30)/100;
+  let hpps=[];
+  state.menus.forEach((menu,i)=>{
+    const bb=calcBiayaBahan(menu);
+    const hpp=bb+ohpp;
+    const hjMin=margin<1?hpp/(1-margin):0;
+    hpps.push(hpp);
+    const st=statusMargin(margin);
+    const div=document.createElement('div');
+    div.className='hpp-item';
+    div.innerHTML=`
+      <div class="hpp-item-name">${menu.nama}</div>
+      <div class="hpp-row"><span class="hpp-row-lbl">Biaya Bahan</span><span class="hpp-row-val">${fmt(bb)}</span></div>
+      <div class="hpp-row"><span class="hpp-row-lbl">Operasional/Porsi</span><span class="hpp-row-val" style="color:var(--p2)">${fmt(ohpp)}</span></div>
+      <div class="hpp-row"><span class="hpp-row-lbl">Target Margin</span><span class="hpp-row-val">${pct(margin)}</span></div>
+      <div class="hpp-total-row">
+        <div>
+          <div class="hpp-total-lbl">HPP per Porsi</div>
+          <div style="margin-top:3px"><span class="badge ${st.cls}">${st.label}</span></div>
+        </div>
+        <div style="text-align:right">
+          <div class="hpp-total-val">${fmt(hpp)}</div>
+          <div style="font-size:10.5px;color:var(--text3);margin-top:2px">Jual min. ${fmt(hjMin)}</div>
+        </div>
+      </div>`;
+    list.appendChild(div);
+  });
+  // Stats
+  const avg=hpps.reduce((a,b)=>a+b,0)/hpps.length;
+  document.getElementById('stat-total-menu').textContent=state.menus.length;
+  document.getElementById('stat-avg-hpp').textContent=fmtS(avg);
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER HARGA JUAL
+// ══════════════════════════════════════════════════════
+function renderHJ(){
+  const list=document.getElementById('hj-list');
+  const empty=document.getElementById('hj-empty');
+  list.innerHTML='';
+  if(!state.menus.length){ empty.style.display='block'; return; }
+  empty.style.display='none';
+  const ohpp=getOverheadPerPorsi();
+  const marginTarget=(state.targetMargin||30)/100;
+  let totalProfitHarian=0;
+
+  state.menus.forEach((menu,i)=>{
+    const hpp=calcBiayaBahan(menu)+ohpp;
+    const hjMin=marginTarget<1?hpp/(1-marginTarget):0;
+    const hj=menu.hargaJual||0;
+    const laba=hj-hpp;
+    const marginAktual=hj>0?laba/hj:0;
+    const profitHari=laba*(menu.porsiHari||0);
+    totalProfitHarian+=profitHari;
+    const st=statusMargin(marginAktual);
+    const mPct=Math.min(100,Math.max(0,marginAktual*100));
+    const barColor=marginAktual>=0.2?'var(--green)':marginAktual>=0.1?'var(--amber)':'var(--red)';
+
+    const div=document.createElement('div');
+    div.className='hj-item';
+    div.innerHTML=`
+      <div class="hj-item-name">${menu.nama} <span class="badge ${st.cls}" style="font-size:10px;float:right">${st.label}</span></div>
+      <div class="hj-grid">
+        <div class="hj-metric"><div class="hj-metric-lbl">HPP</div><div class="hj-metric-val">${fmt(hpp)}</div></div>
+        <div class="hj-metric"><div class="hj-metric-lbl">Harga Min.</div><div class="hj-metric-val" style="color:var(--p2)">${fmt(hjMin)}</div></div>
+      </div>
+      <div class="hj-input-row">
+        <span class="hj-input-label">Harga Jual (Rp)</span>
+        <input class="inp-cell hj-price" data-idx="${i}" type="number" min="0" value="${hj}" style="width:120px">
+      </div>
+      <div class="hj-input-row">
+        <span class="hj-input-label">Porsi per Hari</span>
+        <input class="inp-cell hj-porsi" data-idx="${i}" type="number" min="0" value="${menu.porsiHari||0}" style="width:80px">
+      </div>
+      <div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text3);margin-bottom:4px">
+          <span>Margin</span><span class="mono" style="font-weight:600;color:${barColor}">${pct(marginAktual)}</span>
+        </div>
+        <div class="progress"><div class="progress-fill" style="width:${mPct}%;background:${barColor}"></div></div>
+      </div>
+      <div class="hj-profit-row" style="background:${laba>=0?'var(--green-bg)':'var(--red-bg)'}">
+        <span class="hj-profit-lbl" style="color:${laba>=0?'var(--green)':'var(--red)'}">Profit Harian</span>
+        <span class="hj-profit-val" style="color:${laba>=0?'var(--green)':'var(--red)'}">${fmt(profitHari)}</span>
+      </div>`;
+    list.appendChild(div);
+  });
+
+  // Attach events
+  list.querySelectorAll('.hj-price').forEach(inp=>{
+    inp.addEventListener('focus',()=>inp.select());
+    inp.addEventListener('input',()=>{
+      const idx=+inp.dataset.idx;
+      const v=parseFloat(inp.value);
+      state.menus[idx].hargaJual=isNaN(v)?0:v;
+      updateHJItem(idx); updateHJSummary(); renderHPP(); renderDashboard();
+    });
+  });
+  list.querySelectorAll('.hj-porsi').forEach(inp=>{
+    inp.addEventListener('focus',()=>inp.select());
+    inp.addEventListener('input',()=>{
+      const idx=+inp.dataset.idx;
+      const v=parseInt(inp.value);
+      state.menus[idx].porsiHari=isNaN(v)?0:v;
+      updateHJItem(idx); updateHJSummary(); renderDashboard();
+    });
+  });
+
+  updateHJSummary();
+}
+
+function updateHJItem(i){
+  const items=document.querySelectorAll('#hj-list .hj-item');
+  if(!items[i]) return;
+  const menu=state.menus[i];
+  const ohpp=getOverheadPerPorsi();
+  const hpp=calcBiayaBahan(menu)+ohpp;
+  const hj=menu.hargaJual||0;
+  const laba=hj-hpp;
+  const marginAktual=hj>0?laba/hj:0;
+  const profitHari=laba*(menu.porsiHari||0);
+  const st=statusMargin(marginAktual);
+  const mPct=Math.min(100,Math.max(0,marginAktual*100));
+  const barColor=marginAktual>=0.2?'var(--green)':marginAktual>=0.1?'var(--amber)':'var(--red)';
+  const item=items[i];
+  // Update name badge
+  const namDiv=item.querySelector('.hj-item-name');
+  const badge=namDiv.querySelector('.badge');
+  if(badge){ badge.className=`badge ${st.cls}`; badge.textContent=st.label; }
+  // Update margin bar
+  const fillEl=item.querySelector('.progress-fill');
+  if(fillEl){ fillEl.style.width=mPct+'%'; fillEl.style.background=barColor; }
+  // Update margin label
+  const monoEl=item.querySelector('.mono');
+  if(monoEl){ monoEl.style.color=barColor; monoEl.textContent=pct(marginAktual); }
+  // Update profit row
+  const profitRow=item.querySelector('.hj-profit-row');
+  if(profitRow){
+    profitRow.style.background=laba>=0?'var(--green-bg)':'var(--red-bg)';
+    const lbl=profitRow.querySelector('.hj-profit-lbl');
+    const val=profitRow.querySelector('.hj-profit-val');
+    if(lbl){ lbl.style.color=laba>=0?'var(--green)':'var(--red)'; }
+    if(val){ val.style.color=laba>=0?'var(--green)':'var(--red)'; val.textContent=fmt(profitHari); }
+  }
+}
+
+function updateHJSummary(){
+  const ohpp=getOverheadPerPorsi();
+  const totalOH=getTotalOverhead();
+  let totalHarian=0;
+  state.menus.forEach(m=>{ const hpp=calcBiayaBahan(m)+ohpp; totalHarian+=(m.hargaJual-hpp)*(m.porsiHari||0); });
+  const bulanan=totalHarian*30;
+  document.getElementById('hjs-harian').textContent=fmt(totalHarian);
+  document.getElementById('hjs-bulanan').textContent=fmt(bulanan);
+  document.getElementById('hjs-roi').textContent=totalOH>0?((bulanan/totalOH)*100).toFixed(0)+'%':'—';
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER DASHBOARD
+// ══════════════════════════════════════════════════════
+function renderDashboard(){
+  const ohpp=getOverheadPerPorsi();
+  const totalOH=getTotalOverhead();
+  let totalHarian=0;
+  let hpps=[];
+  state.menus.forEach(m=>{
+    const hpp=calcBiayaBahan(m)+ohpp;
+    const laba=(m.hargaJual||0)-hpp;
+    totalHarian+=laba*(m.porsiHari||0);
+    hpps.push(hpp);
+  });
+  const bulanan=totalHarian*30;
+  const avgHPP=hpps.length?hpps.reduce((a,b)=>a+b,0)/hpps.length:0;
+
+  // BEP total
+  const avgLaba=state.menus.length?state.menus.reduce((s,m)=>{
+    const hpp=calcBiayaBahan(m)+ohpp;
+    return s+((m.hargaJual||0)-hpp);
+  },0)/state.menus.length:1;
+  const bepBulan=avgLaba>0?Math.ceil(totalOH/avgLaba):0;
+  const bepHari=Math.ceil(bepBulan/30);
+
+  document.getElementById('dash-profit-harian').textContent=fmt(totalHarian);
+  document.getElementById('dash-profit-bulanan').textContent=fmtS(bulanan);
+  document.getElementById('dash-total-menu').textContent=state.menus.length+' menu';
+  document.getElementById('dash-bep').textContent=bepHari+' porsi';
+  document.getElementById('dash-avg-hpp').textContent=fmtS(avgHPP);
+  document.getElementById('dash-total-oh').textContent=fmtS(totalOH);
+  document.getElementById('dash-oh-porsi').textContent=fmtS(ohpp);
+  document.getElementById('dash-margin').textContent=(state.targetMargin||30)+'%';
+
+  // Performa list
+  const perfList=document.getElementById('dash-perf-list');
+  if(!state.menus.length){ perfList.innerHTML='<div class="empty"><div class="empty-icon">📋</div><p>Belum ada menu</p></div>'; return; }
+  perfList.innerHTML='<div style="padding:6px 14px">'+state.menus.map((m,i)=>{
+    const hpp=calcBiayaBahan(m)+ohpp;
+    const hj=m.hargaJual||0;
+    const laba=hj-hpp;
+    const marg=hj>0?laba/hj:0;
+    const profitHari=laba*(m.porsiHari||0);
+    const st=statusMargin(marg);
+    return `<div class="perf-item">
+      <div class="perf-dot" style="background:${COLORS[i%COLORS.length]}"></div>
+      <div style="flex:1">
+        <div class="perf-name">${m.nama}</div>
+        <div class="perf-profit">${fmt(profitHari)}/hari · ${(m.porsiHari||0)} porsi</div>
+      </div>
+      <div style="text-align:right">
+        <span class="badge ${st.cls}">${pct(marg)}</span>
+      </div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+// ══════════════════════════════════════════════════════
+// RECALC ALL
+// ══════════════════════════════════════════════════════
+function recalcAll(){
+  state.estPorsi=parseInt(document.getElementById('est-porsi').value)||4500;
+  state.targetMargin=parseFloat(document.getElementById('target-margin').value)||30;
+  updateOpexDisplay();
+  autoFixHargaJual();
+  renderHPP();
+  renderHJ();
+  renderDashboard();
+  if(state.menus[state.activeMenu]) renderResep();
+}
+
+// ══════════════════════════════════════════════════════
+// TAB SWITCH
+// ══════════════════════════════════════════════════════
+function switchTab(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='resep'){ renderMenuChips(); renderResep(); }
+  if(name==='hpp') renderHPP();
+  if(name==='hj') renderHJ();
+  if(name==='dashboard') renderDashboard();
+  if(name==='opex') renderOverhead();
+}
+
+// ══════════════════════════════════════════════════════
+// EXPORT / IMPORT
+// ══════════════════════════════════════════════════════
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='hpp-data.json'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('💾 Data tersimpan sebagai hpp-data.json');
+}
+
+function importData(){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='.json';
+  inp.onchange=e=>{
+    const r=new FileReader();
+    r.onload=ev=>{
+      try{
+        Object.assign(state,JSON.parse(ev.target.result));
+        document.getElementById('est-porsi').value=state.estPorsi||4500;
+        document.getElementById('target-margin').value=state.targetMargin||30;
+        renderAll();
+        showToast('📂 Data berhasil dimuat!');
+      }catch{ showToast('⚠️ File tidak valid'); }
+    };
+    r.readAsText(e.target.files[0]);
+  };
+  inp.click();
+}
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+let _toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+function renderAll(){
+  renderBahan();
+  renderOverhead();
+  renderMenuChips();
+  renderResep();
+  recalcAll();
+}
+renderAll();
+</script>
+</body>
+</html>
